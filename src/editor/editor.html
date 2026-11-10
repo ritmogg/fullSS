@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>FullSS – Düzenleyici</title>
+  <link rel="stylesheet" href="editor.css">
+  <script type="module" src="editor.js"></script>
+</head>
+<body>
+  <!-- ============ Header ============ -->
+  <header class="topbar">
+    <div class="brand" title="FullSS">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg>
+      </span>
+    </div>
+    <div class="meta">
+      <div class="meta-title" id="metaTitle">Yükleniyor…</div>
+      <div class="meta-sub">
+        <a id="metaUrl" target="_blank" rel="noopener noreferrer"></a>
+        <span class="chip" id="metaSize" hidden></span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="cropBtn" title="Görüntüyü kırp (C)" disabled>
+        <svg viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg>
+        <span>Kırp</span>
+      </button>
+      <span class="divider" aria-hidden="true"></span>
+      <button class="btn" data-export="clipboard" title="Tam sayfayı PNG olarak panoya kopyala (Ctrl+C)" disabled>
+        <svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+        <span>Panoya kopyala</span>
+      </button>
+      <button class="btn" data-export="print" title="Yazdır (Ctrl+P)" disabled>
+        <svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg>
+        <span>Yazdır</span>
+      </button>
+      <div class="split" id="saveSplit">
+        <button class="btn primary" data-export="default" id="saveBtn" title="Tam sayfayı varsayılan biçimde kaydet (Ctrl+S)" disabled>
+          <svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg>
+          <span>Tam sayfayı kaydet</span>
+          <small class="fmt" id="saveFmt">PNG</small>
+        </button>
+        <button class="btn primary split-toggle" id="saveMenuBtn" aria-haspopup="menu" aria-expanded="false" title="Kayıt biçimini seç" disabled>
+          <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="menu" id="saveMenu" role="menu" hidden>
+          <div class="menu-label">Tam sayfayı farklı kaydet</div>
+          <button role="menuitem" data-export="png"><b>PNG</b><span>Kayıpsız, en yüksek kalite</span></button>
+          <button role="menuitem" data-export="jpeg"><b>JPEG</b><span>Daha küçük dosya boyutu</span></button>
+          <button role="menuitem" data-export="pdf-fit"><b>PDF (sığdır)</b><span>Sayfa görüntüye göre boyutlanır</span></button>
+          <button role="menuitem" data-export="pdf-a4"><b>PDF (A4)</b><span>A4 sayfalara bölünür</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="body">
+    <!-- ============ Annotation toolbar (left rail) ============ -->
+    <nav class="rail" id="rail" aria-label="Çizim araçları">
+      <div class="rail-group" role="radiogroup" aria-label="Araç">
+        <button class="tool active" data-tool="select" title="Seç / kaydır (V) – ögeleri taşı, boş alanda sayfayı kaydır">
+          <svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10 19z"/></svg><span>Seç</span></button>
+        <button class="tool" data-tool="rect" title="Dikdörtgen (R) – Shift: kare">
+          <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg><span>Dikdörtgen</span></button>
+        <button class="tool" data-tool="arrow" title="Ok (A) – Shift: 45° adımlar">
+          <svg viewBox="0 0 24 24"><path d="M5 19 19 5M10 5h9v9"/></svg><span>Ok</span></button>
+        <button class="tool" data-tool="pen" title="Kalem (P) – serbest çizim">
+          <svg viewBox="0 0 24 24"><path d="M3 21c3-1 4-4 7-7l7-7a2.1 2.1 0 0 1 3 3l-7 7c-3 3-6 4-10 4z"/></svg><span>Kalem</span></button>
+        <button class="tool" data-tool="text" title="Metin (T) – tıklayın, yazın, Enter ile onaylayın">
+          <svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v15M9 20h6"/></svg><span>Metin</span></button>
+        <button class="tool" data-tool="highlight" title="Vurgula (H) – yarı saydam işaretleme">
+          <svg viewBox="0 0 24 24"><path d="m9 11 6-6 4 4-6 6M9 11l-4 4v3h3l5-3M4 21h16"/></svg><span>Vurgula</span></button>
+        <button class="tool" data-tool="blur" title="Bulanıklaştır (B) – hassas bilgileri pikselleştir">
+          <svg viewBox="0 0 24 24"><path d="M4 4h4v4H4zM12 4h4v4h-4zM8 8h4v4H8zM16 8h4v4h-4zM4 12h4v4H4zM12 12h4v4h-4zM8 16h4v4H8zM16 16h4v4h-4z"/></svg><span>Bulanıklaştır</span></button>
+      </div>
+
+      <div class="rail-sep"></div>
+
+      <div class="rail-group">
+        <div class="rail-label">Renk</div>
+        <div class="swatches" id="swatches">
+          <button data-color="#ff3b30" style="--c:#ff3b30" title="Kırmızı"></button>
+          <button data-color="#ff9500" style="--c:#ff9500" title="Turuncu"></button>
+          <button data-color="#ffcc00" style="--c:#ffcc00" title="Sarı"></button>
+          <button data-color="#34c759" style="--c:#34c759" title="Yeşil"></button>
+          <button data-color="#0a84ff" style="--c:#0a84ff" title="Mavi"></button>
+          <button data-color="#af52de" style="--c:#af52de" title="Mor"></button>
+          <button data-color="#111111" style="--c:#111111" title="Siyah"></button>
+          <button data-color="#ffffff" style="--c:#ffffff" title="Beyaz"></button>
+        </div>
+        <label class="custom-color" title="Özel renk seç">
+          <input type="color" id="color" value="#ff3b30">
+          <span>Özel</span>
+        </label>
+      </div>
+
+      <div class="rail-sep"></div>
+
+      <div class="rail-group">
+        <div class="rail-label">Kalınlık</div>
+        <div class="widths" id="widths" role="radiogroup" aria-label="Çizgi kalınlığı">
+          <button data-width="2" title="İnce"><i style="--d:4px"></i></button>
+          <button data-width="4" class="active" title="Orta"><i style="--d:7px"></i></button>
+          <button data-width="6" title="Kalın"><i style="--d:10px"></i></button>
+          <button data-width="10" title="Çok kalın"><i style="--d:14px"></i></button>
+        </div>
+      </div>
+
+      <div class="rail-sep"></div>
+
+      <div class="rail-group">
+        <div class="rail-row">
+          <button class="icon" id="undoBtn" title="Geri al (Ctrl+Z)" disabled>
+            <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+          <button class="icon" id="redoBtn" title="Yinele (Ctrl+Shift+Z)" disabled>
+            <svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+        </div>
+        <div class="rail-row">
+          <button class="icon wide" id="deleteBtn" title="Seçili ögeyi sil (Delete)" disabled>
+            <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Sil</span></button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ============ Workspace ============ -->
+    <main class="workspace" id="workspace">
+      <div class="viewport" id="viewport" tabindex="0" data-tool="select">
+        <div class="stage" id="stage"></div>
+      </div>
+      <canvas class="overlay" id="overlay"></canvas>
+
+      <div class="crop-bar" id="cropBar" hidden>
+        <div class="crop-info">
+          <svg viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg>
+          <span id="cropInfo">Kırpmak istediğiniz alanı sürükleyerek seçin</span>
+        </div>
+        <button class="btn" id="cropDownload" title="Yalnızca seçili alanı indir – görüntü değişmez" disabled>
+          <svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg><span>Seçimi indir</span></button>
+        <button class="btn" id="cropCancel" title="Kırpma modundan çık (Esc)"><span>İptal</span><kbd>Esc</kbd></button>
+        <button class="btn primary" id="cropApply" title="Görüntüyü seçili alana kırp (Enter)" disabled><span>Kırpmayı uygula</span><kbd>Enter</kbd></button>
+      </div>
+
+      <div class="zoom" id="zoomBar">
+        <button class="btn ghost small" id="zoomFit" title="Pencereye sığdır (Ctrl+0)">Sığdır</button>
+        <button class="btn ghost small" id="zoom100" title="Gerçek boyut (Ctrl+1)">%100</button>
+        <span class="zoom-sep"></span>
+        <button class="icon small" id="zoomOut" title="Uzaklaştır (Ctrl+−)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <span class="zoom-label" id="zoomLabel">100%</span>
+        <button class="icon small" id="zoomIn" title="Yakınlaştır (Ctrl++)"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+      </div>
+
+      <div class="state" id="loading">
+        <div class="spinner" aria-hidden="true"></div>
+        <div class="state-title">Ekran görüntüsü hazırlanıyor</div>
+        <div class="state-text" id="loadingText">Parçalar birleştiriliyor…</div>
+      </div>
+      <div class="state" id="errorState" hidden>
+        <div class="state-icon" id="errorIcon" aria-hidden="true"></div>
+        <div class="state-title" id="errorTitle">Yakalama bulunamadı</div>
+        <div class="state-text" id="errorText"></div>
+      </div>
+    </main>
+  </div>
+
+  <div class="busy" id="busy" hidden><div class="spinner small"></div><span id="busyText">İşleniyor…</span></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div id="printArea"><img id="printImg" alt=""></div>
+</body>
+</html>

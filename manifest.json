@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "FullSS - Tam Sayfa Ekran Görüntüsü",
+  "short_name": "FullSS",
+  "version": "1.0.0",
+  "description": "Web sayfalarının tamamının, görünen alanın veya seçili bölgenin ekran görüntüsünü alın; düzenleyin, PNG/JPEG/PDF olarak kaydedin.",
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab", "scripting", "storage", "unlimitedStorage", "downloads", "contextMenus", "clipboardWrite"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "src/background/service-worker.js", "type": "module" },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "FullSS - Ekran Görüntüsü Al",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "options_page": "src/options/options.html",
+  "commands": {
+    "capture-full": { "suggested_key": { "default": "Alt+Shift+F" }, "description": "Tüm sayfanın görüntüsünü al" },
+    "capture-visible": { "suggested_key": { "default": "Alt+Shift+V" }, "description": "Görünen alanın görüntüsünü al" },
+    "capture-selection": { "suggested_key": { "default": "Alt+Shift+S" }, "description": "Seçili bölgenin görüntüsünü al" }
+  }
+}

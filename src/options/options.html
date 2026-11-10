@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>FullSS – Ayarlar</title>
+  <link rel="icon" href="../../icons/icon32.png">
+  <link rel="stylesheet" href="options.css">
+  <script type="module" src="options.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <img class="logo" src="../../icons/icon48.png" width="40" height="40" alt="">
+      <div class="brand">
+        <h1>FullSS Ayarları</h1>
+        <p>Değişiklikler otomatik olarak kaydedilir.</p>
+      </div>
+      <span id="saved" class="saved" role="status" aria-live="polite">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        Kaydedildi
+      </span>
+    </header>
+
+    <form id="form" autocomplete="off">
+      <section class="card">
+        <h2>Kaydetme</h2>
+
+        <div class="row">
+          <label class="row-label" for="format">
+            <span class="title">Varsayılan biçim</span>
+            <span class="hint">Düzenleyicide ve doğrudan indirmede kullanılır.</span>
+          </label>
+          <select id="format" name="format">
+            <option value="png">PNG (kayıpsız)</option>
+            <option value="jpeg">JPEG (küçük boyut)</option>
+            <option value="pdf">PDF</option>
+          </select>
+        </div>
+
+        <div class="row" id="quality-row">
+          <label class="row-label" for="jpegQuality">
+            <span class="title">JPEG / PDF kalitesi</span>
+            <span class="hint">Yüksek kalite daha büyük dosya demektir.</span>
+          </label>
+          <div class="range">
+            <input type="range" id="jpegQuality" name="jpegQuality" min="10" max="100" step="1">
+            <output id="jpegQuality-out" for="jpegQuality">%92</output>
+          </div>
+        </div>
+
+        <div class="row column">
+          <span class="row-label">
+            <span class="title">Yakalamadan sonra</span>
+          </span>
+          <div class="choices">
+            <label class="choice">
+              <input type="radio" name="openEditor" value="true">
+              <span>
+                <span class="title">Düzenleyicide aç</span>
+                <span class="hint">Kırpın, işaretleyin, sonra kaydedin.</span>
+              </span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="openEditor" value="false">
+              <span>
+                <span class="title">Doğrudan indir</span>
+                <span class="hint">Varsayılan biçimle hemen kaydedilir.</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="row">
+          <label class="row-label" for="saveAs">
+            <span class="title">Kaydetmeden önce konum sor</span>
+            <span class="hint">"Farklı kaydet" penceresini gösterir.</span>
+          </label>
+          <input type="checkbox" class="switch" id="saveAs" name="saveAs">
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Dosya adı</h2>
+        <div class="row column">
+          <label class="row-label" for="filenameTemplate">
+            <span class="title">Dosya adı şablonu</span>
+            <span class="hint">Uzantı otomatik eklenir. Eklemek için bir etikete tıklayın:</span>
+          </label>
+          <div class="tokens" id="tokens">
+            <button type="button" class="token" data-token="{domain}" title="Alan adı (ör. ornek.com)">{domain}</button>
+            <button type="button" class="token" data-token="{title}" title="Sayfa başlığı">{title}</button>
+            <button type="button" class="token" data-token="{date}" title="Tarih (YYYY-AA-GG)">{date}</button>
+            <button type="button" class="token" data-token="{time}" title="Saat (SS-dd-ss)">{time}</button>
+            <button type="button" class="token" data-token="{mode}" title="Yakalama türü (full / visible / selection)">{mode}</button>
+          </div>
+          <input type="text" id="filenameTemplate" name="filenameTemplate" spellcheck="false">
+          <div class="preview">
+            <span class="hint">Önizleme:</span>
+            <code id="filename-preview"></code>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Yakalama</h2>
+
+        <div class="row">
+          <label class="row-label" for="hideFixedElements">
+            <span class="title">Sabit öğeleri gizle</span>
+            <span class="hint">Yapışkan başlık ve menülerin her karede tekrar etmesini önler.</span>
+          </label>
+          <input type="checkbox" class="switch" id="hideFixedElements" name="hideFixedElements">
+        </div>
+
+        <div class="row">
+          <label class="row-label" for="hideScrollbars">
+            <span class="title">Kaydırma çubuklarını gizle</span>
+            <span class="hint">Görüntüde kaydırma çubuğu görünmez.</span>
+          </label>
+          <input type="checkbox" class="switch" id="hideScrollbars" name="hideScrollbars">
+        </div>
+
+        <div class="row">
+          <label class="row-label" for="captureDelayMs">
+            <span class="title">Kaydırma sonrası bekleme</span>
+            <span class="hint">Geç yüklenen içerik için her kaydırmadan sonra beklenir (0–3000 ms).</span>
+          </label>
+          <div class="number">
+            <input type="number" id="captureDelayMs" name="captureDelayMs" min="0" max="3000" step="50">
+            <span class="unit">ms</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Klavye kısayolları</h2>
+        <div class="row">
+          <div class="row-label">
+            <span class="title" id="shortcut-list">Alt+Shift+F · Alt+Shift+V · Alt+Shift+S</span>
+            <span class="hint">Tüm sayfa · Görünen alan · Seçili alan</span>
+          </div>
+          <button type="button" class="btn" id="open-shortcuts">Kısayolları düzenle</button>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" class="btn ghost" id="reset">Varsayılanlara dön</button>
+      </div>
+    </form>
+  </div>
+</body>
+</html>
