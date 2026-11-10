@@ -1,0 +1,29 @@
+# Salesforce CLI yerel durumu (org bilgileri, metadata önbelleği)
+.sf/
+.sfdx/
+
+# macOS
+.DS_Store
+._*
+
+# Editör / IDE
+.vscode/
+.idea/
+*.swp
+
+# Node (test araçları vb.)
+node_modules/
+npm-debug.log*
+
+# Paketlenmiş eklenti çıktıları
+*.zip
+*.crx
+*.pem
+dist/
+
+# Ortam / gizli dosyalar
+.env
+.env.*
+
+# Claude Code yerel ayarları
+.claude/settings.local.json
