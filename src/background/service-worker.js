@@ -4,6 +4,7 @@ import { putCapture, pruneCaptures, newCaptureId } from '../shared/db.js';
 import { buildFilename } from '../shared/filename.js';
 import { stitchCapture, canvasToBlob, blobToDataUrl } from '../shared/stitch.js';
 import { canvasToPdfBlob } from '../shared/pdf.js';
+import './recorder.js';
 
 // ---------------------------------------------------------------------------
 // Constants / state

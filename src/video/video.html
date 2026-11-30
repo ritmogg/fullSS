@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>FullSS – Video kaydı</title>
+  <link rel="stylesheet" href="video.css">
+  <script type="module" src="video.js"></script>
+</head>
+<body>
+  <!-- ============ Header ============ -->
+  <header class="topbar">
+    <div class="brand" title="FullSS">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>
+      </span>
+    </div>
+    <div class="meta">
+      <div class="meta-title" id="metaTitle">Kayıtlarım</div>
+      <div class="meta-sub" id="metaSub" hidden>
+        <a id="metaUrl" target="_blank" rel="noopener noreferrer"></a>
+        <span class="chip" id="metaDuration" title="Süre"></span>
+        <span class="chip" id="metaRes" title="Çözünürlük" hidden></span>
+        <span class="chip" id="metaSize" title="Dosya boyutu"></span>
+        <span class="chip badge" id="metaFormat" title="Biçim"></span>
+        <span class="chip warn" id="metaPartial" title="Kayıt düzgün tamamlanmamış; video eksik olabilir" hidden>yarım</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="listToggle" title="Kayıtlarım listesini göster / gizle" aria-pressed="true">
+        <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+        <span>Kayıtlarım</span>
+      </button>
+      <span class="divider" aria-hidden="true"></span>
+      <button class="btn danger-text" id="deleteBtn" title="Kaydı kalıcı olarak sil" disabled>
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+        <span>Sil</span>
+      </button>
+      <div class="split" id="dlSplit">
+        <button class="btn primary" id="dlBtn" title="Orijinal biçimde indir" disabled>
+          <svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg>
+          <span>İndir</span>
+          <small class="fmt" id="dlFmt">—</small>
+        </button>
+        <button class="btn primary split-toggle" id="dlMenuBtn" aria-haspopup="menu" aria-expanded="false" title="İndirme biçimini seç" disabled>
+          <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="menu" id="dlMenu" role="menu" hidden>
+          <div class="menu-label">Tüm videoyu indir</div>
+          <button role="menuitem" data-dl="original"><b>Orijinal</b><span id="dlOrigInfo">Yeniden kodlama yok</span></button>
+          <button role="menuitem" data-dl="mp4"><b>MP4</b><span id="dlMp4Info"></span></button>
+          <button role="menuitem" data-dl="webm"><b>WebM</b><span id="dlWebmInfo"></span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="body">
+    <!-- ============ Recordings list ============ -->
+    <aside class="sidebar" id="sidebar" aria-label="Kayıtlarım">
+      <div class="side-head">
+        <span>Kayıtlarım</span>
+        <span class="count" id="recCount"></span>
+      </div>
+      <div class="rec-list" id="recList" role="list"></div>
+      <div class="side-empty" id="sideEmpty" hidden>
+        <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>
+        <span>Henüz kayıt yok</span>
+      </div>
+      <div class="side-foot">Kayıtlar 7 gün sonra otomatik silinir.</div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- ============ Workspace ============ -->
+    <main class="workspace" id="workspace">
+      <div class="content" id="content" hidden>
+        <!-- Player -->
+        <div class="player" id="player">
+          <video id="video" preload="metadata" playsinline></video>
+          <button class="big-play" id="bigPlay" title="Oynat (Boşluk)" aria-label="Oynat">
+            <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+          </button>
+          <div class="controls" id="controls">
+            <div class="seek-wrap">
+              <input type="range" class="seek" id="seek" min="0" max="1000" step="1" value="0" aria-label="Konum">
+            </div>
+            <div class="ctrl-row">
+              <button class="cbtn" id="playBtn" title="Oynat / duraklat (Boşluk)" aria-label="Oynat">
+                <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+                <svg class="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>
+              </button>
+              <span class="time" id="timeLabel">0:00 / 0:00</span>
+              <span class="grow"></span>
+              <div class="vol">
+                <button class="cbtn" id="muteBtn" title="Sesi kapat / aç (M)" aria-label="Ses">
+                  <svg class="i-vol" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+                  <svg class="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></svg>
+                </button>
+                <input type="range" class="volume" id="volume" min="0" max="1" step="0.05" value="1" aria-label="Ses düzeyi">
+              </div>
+              <div class="speed">
+                <button class="cbtn text" id="speedBtn" title="Oynatma hızı" aria-haspopup="menu">1×</button>
+                <div class="speed-menu" id="speedMenu" role="menu" hidden>
+                  <button data-rate="0.5">0,5×</button>
+                  <button data-rate="0.75">0,75×</button>
+                  <button data-rate="1">1×</button>
+                  <button data-rate="1.25">1,25×</button>
+                  <button data-rate="1.5">1,5×</button>
+                  <button data-rate="2">2×</button>
+                </div>
+              </div>
+              <button class="cbtn" id="fsBtn" title="Tam ekran (F)" aria-label="Tam ekran">
+                <svg viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trim -->
+        <section class="trim card" id="trim" aria-label="Kırp">
+          <div class="trim-head">
+            <div class="trim-title">
+              <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>
+              <span>Kırp</span>
+            </div>
+            <div class="trim-times">
+              <span>Başlangıç <b id="startLabel">0:00,0</b></span>
+              <span>Bitiş <b id="endLabel">0:00,0</b></span>
+              <span>Süre <b id="lenLabel">0:00,0</b></span>
+            </div>
+          </div>
+
+          <div class="timeline" id="timeline">
+            <div class="thumbs" id="thumbs"></div>
+            <div class="shade left" id="shadeL"></div>
+            <div class="shade right" id="shadeR"></div>
+            <div class="sel" id="sel"></div>
+            <button class="handle start" id="hStart" role="slider" aria-label="Başlangıç" title="Başlangıç – sürükleyin, ←/→ ile 0,1 sn (Shift: 1 sn)"><i></i></button>
+            <button class="handle end" id="hEnd" role="slider" aria-label="Bitiş" title="Bitiş – sürükleyin, ←/→ ile 0,1 sn (Shift: 1 sn)"><i></i></button>
+            <div class="playhead" id="playhead"><span></span></div>
+          </div>
+
+          <div class="trim-foot">
+            <div class="hint">Tutamaçları sürükleyin · seçili tutamaç <kbd>←</kbd><kbd>→</kbd> 0,1 sn · <kbd>I</kbd>/<kbd>O</kbd> oynatma konumunu başlangıç/bitiş yapar</div>
+            <div class="trim-actions">
+              <button class="btn ghost small" id="resetTrim" title="Tüm videoyu seç">Sıfırla</button>
+              <button class="btn small" id="previewBtn" title="Yalnızca seçili aralığı oynat">
+                <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><span>Önizle</span>
+              </button>
+              <label class="select small" title="Kırpılmış videonun biçimi">
+                <select id="trimFormat">
+                  <option value="mp4">MP4</option>
+                  <option value="webm">WebM</option>
+                </select>
+              </label>
+              <button class="btn primary small" id="trimDl" title="Seçili aralığı yeniden kodlayıp indir">
+                <svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg><span>Kırpılmış halini indir</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="state" id="loading" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <div class="state-title">Kayıt yükleniyor</div>
+        <div class="state-text" id="loadingText">Video parçaları birleştiriliyor…</div>
+      </div>
+      <div class="state" id="msgState" hidden>
+        <div class="state-icon" id="msgIcon" aria-hidden="true"></div>
+        <div class="state-title" id="msgTitle"></div>
+        <div class="state-text" id="msgText"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============ Export progress ============ -->
+  <div class="modal" id="exportModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+      <div class="modal-title" id="exportTitle">Video hazırlanıyor</div>
+      <div class="modal-text" id="exportText">Video gerçek zamanlı olarak yeniden kodlanıyor. Bu sekmeyi açık ve görünür tutun.</div>
+      <div class="progress"><div class="progress-bar" id="exportBar"></div></div>
+      <div class="modal-row">
+        <span class="progress-label" id="exportLabel">%0</span>
+        <button class="btn small" id="exportCancel">İptal</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

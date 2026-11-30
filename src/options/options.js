@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, SETTINGS_KEY, MODE, getSettings } from '../shared/constants.js';
+import { DEFAULT_SETTINGS, SETTINGS_KEY, MODE, REC_MODE, getSettings } from '../shared/constants.js';
 import { buildFilename } from '../shared/filename.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -15,10 +15,22 @@ const el = {
   filenameTemplate: $('#filenameTemplate'),
   preview: $('#filename-preview'),
   saveAs: $('#saveAs'),
+  videoFormat: $('#videoFormat'),
+  videoQuality: $('#videoQuality'),
+  videoFps: $('#videoFps'),
+  recordMic: $('#recordMic'),
+  recordTabAudio: $('#recordTabAudio'),
+  countdown: $('#countdown'),
+  clickRings: $('#clickRings'),
+  cursorHighlight: $('#cursorHighlight'),
+  videoFilenameTemplate: $('#videoFilenameTemplate'),
+  videoPreview: $('#video-filename-preview'),
   saved: $('#saved')
 };
 
 const EXT = { png: 'png', jpeg: 'jpg', pdf: 'pdf' };
+const VIDEO_QUALITIES = ['720p', '1080p', '1440p'];
+const VIDEO_FPS = [15, 24, 30, 60];
 let savedTimer = null;
 
 // ---------- form <-> settings ----------
@@ -32,6 +44,18 @@ function render(s) {
   el.filenameTemplate.value = s.filenameTemplate;
   el.saveAs.checked = !!s.saveAs;
   for (const r of form.elements.openEditor) r.checked = r.value === String(!!s.openEditor);
+
+  el.videoFormat.value = s.videoFormat === 'webm' ? 'webm' : 'mp4';
+  el.videoQuality.value = VIDEO_QUALITIES.includes(s.videoQuality) ? s.videoQuality : DEFAULT_SETTINGS.videoQuality;
+  el.videoFps.value = String(VIDEO_FPS.includes(Number(s.videoFps)) ? Number(s.videoFps) : DEFAULT_SETTINGS.videoFps);
+  const videoMode = s.videoMode === REC_MODE.SCREEN ? REC_MODE.SCREEN : REC_MODE.TAB;
+  for (const r of form.elements.videoMode) r.checked = r.value === videoMode;
+  el.recordMic.checked = !!s.recordMic;
+  el.recordTabAudio.checked = !!s.recordTabAudio;
+  el.countdown.checked = !!s.countdown;
+  el.clickRings.checked = !!s.clickRings;
+  el.cursorHighlight.checked = !!s.cursorHighlight;
+  el.videoFilenameTemplate.value = s.videoFilenameTemplate || DEFAULT_SETTINGS.videoFilenameTemplate;
   updateDerived();
 }
 
@@ -50,7 +74,18 @@ function readForm() {
     captureDelayMs: clampInt(el.captureDelayMs.value, 0, 3000, DEFAULT_SETTINGS.captureDelayMs),
     filenameTemplate: el.filenameTemplate.value.trim() || DEFAULT_SETTINGS.filenameTemplate,
     openEditor: form.elements.openEditor.value !== 'false',
-    saveAs: el.saveAs.checked
+    saveAs: el.saveAs.checked,
+
+    videoFormat: el.videoFormat.value === 'webm' ? 'webm' : 'mp4',
+    videoQuality: VIDEO_QUALITIES.includes(el.videoQuality.value) ? el.videoQuality.value : DEFAULT_SETTINGS.videoQuality,
+    videoFps: VIDEO_FPS.includes(Number(el.videoFps.value)) ? Number(el.videoFps.value) : DEFAULT_SETTINGS.videoFps,
+    videoMode: form.elements.videoMode.value === REC_MODE.SCREEN ? REC_MODE.SCREEN : REC_MODE.TAB,
+    recordMic: el.recordMic.checked,
+    recordTabAudio: el.recordTabAudio.checked,
+    countdown: el.countdown.checked,
+    clickRings: el.clickRings.checked,
+    cursorHighlight: el.cursorHighlight.checked,
+    videoFilenameTemplate: el.videoFilenameTemplate.value.trim() || DEFAULT_SETTINGS.videoFilenameTemplate
   };
 }
 
@@ -67,6 +102,15 @@ function updateDerived() {
     date: new Date()
   });
   el.preview.textContent = `${name}.${EXT[el.format.value] || 'png'}`;
+
+  const videoTemplate = el.videoFilenameTemplate.value.trim() || DEFAULT_SETTINGS.videoFilenameTemplate;
+  const videoName = buildFilename(videoTemplate, {
+    url: 'https://www.ornek.com/blog/yazi',
+    title: 'Örnek Sayfa Başlığı',
+    mode: form.elements.videoMode.value || REC_MODE.TAB,
+    date: new Date()
+  });
+  el.videoPreview.textContent = `${videoName}.${el.videoFormat.value === 'webm' ? 'webm' : 'mp4'}`;
 }
 
 // ---------- persistence ----------
@@ -74,7 +118,9 @@ function updateDerived() {
 async function save() {
   const settings = readForm();
   try {
-    await chrome.storage.sync.set({ [SETTINGS_KEY]: settings });
+    // Merge so keys written elsewhere (e.g. by newer versions) are preserved.
+    const { [SETTINGS_KEY]: stored } = await chrome.storage.sync.get(SETTINGS_KEY);
+    await chrome.storage.sync.set({ [SETTINGS_KEY]: { ...(stored || {}), ...settings } });
     flashSaved();
   } catch (e) {
     console.error('FullSS: ayarlar kaydedilemedi', e);
@@ -110,15 +156,18 @@ form.addEventListener('change', (e) => {
   if (e.target === el.filenameTemplate && !el.filenameTemplate.value.trim()) {
     el.filenameTemplate.value = DEFAULT_SETTINGS.filenameTemplate;
   }
+  if (e.target === el.videoFilenameTemplate && !el.videoFilenameTemplate.value.trim()) {
+    el.videoFilenameTemplate.value = DEFAULT_SETTINGS.videoFilenameTemplate;
+  }
   updateDerived();
   clearTimeout(debounceTimer);
   save();
 });
 
-$('#tokens').addEventListener('click', (e) => {
+for (const group of document.querySelectorAll('.tokens')) group.addEventListener('click', (e) => {
   const btn = e.target.closest('.token');
   if (!btn) return;
-  const input = el.filenameTemplate;
+  const input = document.getElementById(group.dataset.target) || el.filenameTemplate;
   const token = btn.dataset.token;
   const start = input.selectionStart ?? input.value.length;
   const end = input.selectionEnd ?? input.value.length;
@@ -132,6 +181,10 @@ $('#reset').addEventListener('click', async () => {
   render({ ...DEFAULT_SETTINGS });
   clearTimeout(debounceTimer);
   await save();
+});
+
+$('#mic-permission').addEventListener('click', () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL('src/permissions/permissions.html?for=mic') });
 });
 
 $('#open-shortcuts').addEventListener('click', () => {
@@ -148,7 +201,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 async function loadShortcuts() {
   try {
     const commands = await chrome.commands.getAll();
-    const order = ['capture-full', 'capture-visible', 'capture-selection'];
+    const order = ['capture-full', 'capture-visible', 'capture-selection', 'record-toggle'];
     const map = Object.fromEntries(commands.map((c) => [c.name, c.shortcut]));
     $('#shortcut-list').textContent = order.map((n) => map[n] || 'Atanmadı').join(' · ');
   } catch { /* keep defaults */ }

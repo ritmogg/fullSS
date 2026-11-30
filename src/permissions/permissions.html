@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FullSS – Mikrofon izni</title>
+  <link rel="icon" href="../../icons/icon32.png">
+  <link rel="stylesheet" href="permissions.css">
+  <script type="module" src="permissions.js"></script>
+</head>
+<body>
+  <main class="page">
+    <section class="card">
+      <img class="logo" src="../../icons/icon48.png" width="48" height="48" alt="">
+      <div class="icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+      </div>
+      <h1>Mikrofon izni</h1>
+      <p class="lead">
+        FullSS, video kaydına sesinizi ekleyebilmek için mikrofonunuza erişmek istiyor.
+        Bu izin yalnızca bir kez istenir; mikrofon sadece siz kayıt yaparken ve "Mikrofon" seçeneği açıkken kullanılır.
+        Ses hiçbir yere gönderilmez, kayıt bilgisayarınızda kalır.
+      </p>
+
+      <div id="state-ask" class="state">
+        <button id="grant" class="btn primary" type="button">Mikrofon iznini ver</button>
+        <p class="hint">Butona tıkladıktan sonra tarayıcının sorduğu pencerede <strong>İzin ver</strong>'i seçin.</p>
+      </div>
+
+      <div id="state-ok" class="state notice ok" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        <div>
+          <strong>İzin verildi, bu sekmeyi kapatabilirsiniz.</strong>
+          <span>Artık kayıtlarınıza mikrofon sesi eklenebilir. Kaydı uzantı simgesinden yeniden başlatın.</span>
+        </div>
+      </div>
+
+      <div id="state-denied" class="state notice err" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>
+        <div>
+          <strong id="denied-title">Mikrofon izni verilmedi.</strong>
+          <span id="denied-text">
+            İzni daha önce engellediyseniz adres çubuğunun solundaki simgeye tıklayıp Mikrofon için "İzin ver"i seçin,
+            ardından sayfayı yenileyin. Ayarlar &gt; Gizlilik ve güvenlik &gt; Site ayarları &gt; Mikrofon bölümünden de değiştirebilirsiniz.
+          </span>
+          <button id="retry" class="btn" type="button">Tekrar dene</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

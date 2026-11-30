@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FullSS – Ekran kaydı</title>
+  <link rel="icon" href="../../icons/icon32.png">
+  <link rel="stylesheet" href="screen.css">
+  <script type="module" src="screen.js"></script>
+</head>
+<body>
+  <!-- Before picking a screen -->
+  <section id="view-intro" class="view">
+    <header class="head">
+      <img src="../../icons/icon32.png" width="24" height="24" alt="">
+      <h1>Ekran kaydı</h1>
+    </header>
+    <p class="lead">
+      Butona tıklayınca Chrome hangi ekranı, pencereyi veya sekmeyi kaydetmek istediğinizi soracak.
+      Seçiminizi yapıp <strong>Paylaş</strong>'a basınca kayıt hemen başlar.
+    </p>
+    <ul id="opts" class="opts"></ul>
+    <button id="choose" class="btn primary big" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+      Ekranı seç ve kaydı başlat
+    </button>
+    <p id="intro-msg" class="msg" role="alert" hidden></p>
+  </section>
+
+  <!-- Waiting for the picker / microphone -->
+  <section id="view-wait" class="view center" hidden>
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="wait-text">Ekran seçiliyor…</p>
+  </section>
+
+  <!-- Recording -->
+  <section id="view-rec" class="view" hidden>
+    <div class="rec-top">
+      <span id="dot" class="dot" aria-hidden="true"></span>
+      <span id="timer" class="timer">0:00</span>
+      <span id="rec-status" class="status">Kaydediliyor</span>
+    </div>
+    <div class="controls">
+      <button id="pause" class="btn" type="button">
+        <svg id="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+        <svg id="ico-play" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M7 5l12 7-12 7z"/></svg>
+        <span id="pause-label">Duraklat</span>
+      </button>
+      <button id="stop" class="btn danger" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        Durdur ve kaydet
+      </button>
+      <button id="cancel" class="btn ghost" type="button" title="Kaydı sil">İptal</button>
+    </div>
+    <p id="mic-warn" class="msg warn" hidden></p>
+    <p class="hint">Bu pencereyi kapatmayın; küçültebilirsiniz.</p>
+  </section>
+
+  <!-- Saving / done -->
+  <section id="view-done" class="view center" hidden>
+    <div id="done-spinner" class="spinner" aria-hidden="true"></div>
+    <p id="done-text">Kaydediliyor…</p>
+  </section>
+</body>
+</html>

@@ -12,10 +12,23 @@
     <img class="logo" src="../../icons/icon48.png" width="32" height="32" alt="">
     <div class="brand">
       <h1>FullSS</h1>
-      <p>Tam sayfa ekran görüntüsü</p>
+      <p>Ekran görüntüsü ve video kaydı</p>
     </div>
   </header>
 
+  <div class="tabs" role="tablist" aria-label="Kip">
+    <button class="tab" id="tab-shot" role="tab" type="button" aria-selected="true" aria-controls="panel-shot" data-tab="shot">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+      Ekran görüntüsü
+    </button>
+    <button class="tab" id="tab-video" role="tab" type="button" aria-selected="false" aria-controls="panel-video" data-tab="video" tabindex="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
+      Video kaydı
+      <span id="tab-rec-dot" class="tab-dot" hidden aria-label="Kayıt sürüyor"></span>
+    </button>
+  </div>
+
+  <section id="panel-shot" class="panel" role="tabpanel" aria-labelledby="tab-shot">
   <div id="notice" class="notice" role="status" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
     <span id="notice-text"></span>
@@ -66,6 +79,131 @@
   </section>
 
   <div id="error" class="error" role="alert" hidden></div>
+  </section>
+
+  <section id="panel-video" class="panel" role="tabpanel" aria-labelledby="tab-video" hidden>
+    <!-- Idle: start a new recording -->
+    <div id="rec-idle">
+      <div id="rec-notice" class="notice" role="status" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        <span>Bu sayfa korunuyor; sekme kaydı yapılamaz. Ekran kaydını kullanabilirsiniz.</span>
+      </div>
+
+      <div class="seg" role="radiogroup" aria-label="Kayıt kaynağı">
+        <label class="seg-opt">
+          <input type="radio" name="rec-mode" value="tab">
+          <span class="seg-body">
+            <span class="seg-title">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M6 6.5h.01M9 6.5h.01"/></svg>
+              Sekme
+            </span>
+            <span class="seg-sub">Sekmeyi kaydeder, üzerine çizim yapabilirsiniz</span>
+          </span>
+        </label>
+        <label class="seg-opt">
+          <input type="radio" name="rec-mode" value="screen">
+          <span class="seg-body">
+            <span class="seg-title">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+              Ekran
+            </span>
+            <span class="seg-sub">Tüm ekran veya bir pencere – işaretleme yok</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="toggles">
+        <label class="toggle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg>
+          <span class="toggle-label">Mikrofon</span>
+          <input type="checkbox" class="switch" id="rec-mic">
+        </label>
+        <label class="toggle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+          <span class="toggle-label">Sekme sesi</span>
+          <input type="checkbox" class="switch" id="rec-tab-audio">
+        </label>
+        <label class="toggle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>
+          <span class="toggle-label">Geri sayım (3-2-1)</span>
+          <input type="checkbox" class="switch" id="rec-countdown">
+        </label>
+      </div>
+
+      <div class="selects">
+        <label class="select">
+          <span>Kalite</span>
+          <select id="rec-quality">
+            <option value="720p">720p</option>
+            <option value="1080p">1080p</option>
+            <option value="1440p">1440p</option>
+          </select>
+        </label>
+        <label class="select">
+          <span>Kare hızı</span>
+          <select id="rec-fps">
+            <option value="15">15 fps</option>
+            <option value="24">24 fps</option>
+            <option value="30">30 fps</option>
+            <option value="60">60 fps</option>
+          </select>
+        </label>
+      </div>
+
+      <button id="rec-start" class="rec-start" type="button">
+        <span class="rec-start-dot" aria-hidden="true"></span>
+        <span id="rec-start-label">Kaydı başlat</span>
+        <kbd class="shortcut on-red" data-command="record-toggle">Alt+Shift+R</kbd>
+      </button>
+
+      <div id="rec-error" class="error" role="alert" hidden></div>
+
+      <button id="open-recordings" class="link center" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg>
+        Kayıtlarım
+      </button>
+    </div>
+
+    <!-- Active: controls for the running recording -->
+    <div id="rec-active" hidden>
+      <div class="rec-card">
+        <div class="rec-status">
+          <span id="rec-dot" class="rec-dot" aria-hidden="true"></span>
+          <span id="rec-status-label">Kaydediliyor</span>
+        </div>
+        <div id="rec-timer" class="rec-timer" role="timer" aria-live="off">00:00</div>
+        <div class="chips">
+          <span id="chip-mode" class="chip"></span>
+          <span id="chip-mic" class="chip"></span>
+        </div>
+      </div>
+
+      <div class="rec-buttons">
+        <button id="rec-pause" class="btn-sec" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+          <span>Duraklat</span>
+        </button>
+        <button id="rec-stop" class="btn-primary" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          Durdur ve kaydet
+        </button>
+      </div>
+
+      <div id="cancel-area" class="cancel-area">
+        <button id="rec-cancel" class="link danger" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>
+          İptal
+        </button>
+        <div id="cancel-confirm" class="cancel-confirm" hidden>
+          <span>Kayıt silinsin mi?</span>
+          <button id="cancel-yes" class="btn-danger" type="button">Evet, sil</button>
+          <button id="cancel-no" class="btn-sec small" type="button">Vazgeç</button>
+        </div>
+      </div>
+
+      <div id="rec-active-error" class="error" role="alert" hidden></div>
+    </div>
+  </section>
 
   <footer class="footer">
     <button id="open-options" class="link" type="button">

@@ -88,7 +88,7 @@
             <span class="title">Dosya adı şablonu</span>
             <span class="hint">Uzantı otomatik eklenir. Eklemek için bir etikete tıklayın:</span>
           </label>
-          <div class="tokens" id="tokens">
+          <div class="tokens" id="tokens" data-target="filenameTemplate">
             <button type="button" class="token" data-token="{domain}" title="Alan adı (ör. ornek.com)">{domain}</button>
             <button type="button" class="token" data-token="{title}" title="Sayfa başlığı">{title}</button>
             <button type="button" class="token" data-token="{date}" title="Tarih (YYYY-AA-GG)">{date}</button>
@@ -134,12 +134,142 @@
         </div>
       </section>
 
+      <section class="card" id="video-card">
+        <h2>Video kaydı</h2>
+
+        <div class="row column">
+          <span class="row-label">
+            <span class="title">Varsayılan kayıt kaynağı</span>
+            <span class="hint">Klavye kısayolu her zaman etkin sekmeyi kaydeder.</span>
+          </span>
+          <div class="choices">
+            <label class="choice">
+              <input type="radio" name="videoMode" value="tab">
+              <span>
+                <span class="title">Sekme</span>
+                <span class="hint">Sekmeyi kaydeder, üzerine çizim yapabilirsiniz.</span>
+              </span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="videoMode" value="screen">
+              <span>
+                <span class="title">Ekran</span>
+                <span class="hint">Tüm ekran veya bir pencere – işaretleme yok.</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="row">
+          <label class="row-label" for="videoFormat">
+            <span class="title">Video biçimi</span>
+            <span class="hint">MP4 desteklenmezse WebM kullanılır.</span>
+          </label>
+          <select id="videoFormat" name="videoFormat">
+            <option value="mp4">MP4 (H.264)</option>
+            <option value="webm">WebM (VP9)</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <label class="row-label" for="videoQuality">
+            <span class="title">Kalite</span>
+            <span class="hint">En yüksek çözünürlük; görüntü oranı korunur.</span>
+          </label>
+          <select id="videoQuality" name="videoQuality">
+            <option value="720p">720p (HD)</option>
+            <option value="1080p">1080p (Full HD)</option>
+            <option value="1440p">1440p (QHD)</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <label class="row-label" for="videoFps">
+            <span class="title">Kare hızı</span>
+            <span class="hint">Yüksek kare hızı daha akıcı ama daha büyük dosya demektir.</span>
+          </label>
+          <select id="videoFps" name="videoFps">
+            <option value="15">15 fps</option>
+            <option value="24">24 fps</option>
+            <option value="30">30 fps</option>
+            <option value="60">60 fps</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <label class="row-label" for="recordMic">
+            <span class="title">Mikrofonu kaydet</span>
+            <span class="hint">İlk kullanımda mikrofon izni istenir.</span>
+          </label>
+          <input type="checkbox" class="switch" id="recordMic" name="recordMic">
+        </div>
+
+        <div class="row">
+          <label class="row-label" for="recordTabAudio">
+            <span class="title">Sekme sesini kaydet</span>
+            <span class="hint">Ekran kaydında seçici sunarsa sistem / sekme sesi kaydedilir.</span>
+          </label>
+          <input type="checkbox" class="switch" id="recordTabAudio" name="recordTabAudio">
+        </div>
+
+        <div class="row">
+          <label class="row-label" for="countdown">
+            <span class="title">Geri sayım (3-2-1)</span>
+            <span class="hint">Sekme kaydı başlamadan önce sayfada gösterilir.</span>
+          </label>
+          <input type="checkbox" class="switch" id="countdown" name="countdown">
+        </div>
+
+        <div class="row">
+          <label class="row-label" for="clickRings">
+            <span class="title">Tıklama halkaları</span>
+            <span class="hint">Her tıklamada animasyonlu bir halka gösterilir (sekme kaydı).</span>
+          </label>
+          <input type="checkbox" class="switch" id="clickRings" name="clickRings">
+        </div>
+
+        <div class="row">
+          <label class="row-label" for="cursorHighlight">
+            <span class="title">İmleç vurgusu</span>
+            <span class="hint">İmlecin çevresinde sarı bir hale gösterilir (sekme kaydı).</span>
+          </label>
+          <input type="checkbox" class="switch" id="cursorHighlight" name="cursorHighlight">
+        </div>
+
+        <div class="row column">
+          <label class="row-label" for="videoFilenameTemplate">
+            <span class="title">Video dosya adı şablonu</span>
+            <span class="hint">Uzantı otomatik eklenir. Eklemek için bir etikete tıklayın:</span>
+          </label>
+          <div class="tokens" data-target="videoFilenameTemplate">
+            <button type="button" class="token" data-token="{domain}" title="Alan adı (ör. ornek.com)">{domain}</button>
+            <button type="button" class="token" data-token="{title}" title="Sayfa başlığı">{title}</button>
+            <button type="button" class="token" data-token="{date}" title="Tarih (YYYY-AA-GG)">{date}</button>
+            <button type="button" class="token" data-token="{time}" title="Saat (SS-dd-ss)">{time}</button>
+            <button type="button" class="token" data-token="{mode}" title="Kayıt kaynağı (tab / screen)">{mode}</button>
+          </div>
+          <input type="text" id="videoFilenameTemplate" name="videoFilenameTemplate" spellcheck="false">
+          <div class="preview">
+            <span class="hint">Önizleme:</span>
+            <code id="video-filename-preview"></code>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-label">
+            <span class="title">Mikrofon izni</span>
+            <span class="hint">Mikrofonla kayıt için tarayıcının bir kez izin vermesi gerekir.</span>
+          </div>
+          <button type="button" class="btn ghost" id="mic-permission">Mikrofon iznini ver</button>
+        </div>
+      </section>
+
       <section class="card">
         <h2>Klavye kısayolları</h2>
         <div class="row">
           <div class="row-label">
-            <span class="title" id="shortcut-list">Alt+Shift+F · Alt+Shift+V · Alt+Shift+S</span>
-            <span class="hint">Tüm sayfa · Görünen alan · Seçili alan</span>
+            <span class="title" id="shortcut-list">Alt+Shift+F · Alt+Shift+V · Alt+Shift+S · Alt+Shift+R</span>
+            <span class="hint">Tüm sayfa · Görünen alan · Seçili alan · Video kaydını başlat/durdur</span>
           </div>
           <button type="button" class="btn" id="open-shortcuts">Kısayolları düzenle</button>
         </div>
